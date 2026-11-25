@@ -1,0 +1,135 @@
+.pdf-compressor-page {
+  min-height: 100vh;
+  padding: 60px 20px;
+  text-align: center;
+  background: #f8fafc;
+  caret-color: transparent;
+}
+
+.pdf-compressor-page h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+  color: #1e293b;
+}
+
+.pdf-compressor-page > p {
+  color: #64748b;
+  margin-bottom: 40px;
+}
+.compress-upload-box {
+  max-width: 650px;
+  margin: auto;
+  padding: 45px 20px;
+  background: white;
+  border: 2px dashed #cbd5e1;
+  border-radius: 15px;
+}
+
+.compress-upload-box h2 {
+  margin: 15px 0 10px;
+  color: #1e293b;
+}
+
+.compress-upload-box > p {
+  color: #64748b;
+}
+
+.compress-upload-box .upload-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.compress-upload-box .upload-button {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 25px;
+  background: #7c3aed;
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  caret-color: transparent;
+  transition: 0.3s;
+}
+
+.compress-upload-box .upload-button:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}
+
+.compress-upload-box .selected-count {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.compress-pdf-button {
+  margin-top: 25px;
+  padding: 13px 30px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.compress-pdf-button:hover:not(:disabled) {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}
+
+.compress-pdf-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.target-size-box {
+  margin-top: 25px;
+}
+
+.target-size-box label {
+  display: block;
+  margin-bottom: 10px;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.target-size-input {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  max-width: 300px;
+  margin: auto;
+}
+
+.target-size-input input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+.target-size-input input:focus,
+.target-size-input select:focus {
+  border-color: #7c3aed;
+}
+
+.target-size-input select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+.compression-progress {
+  margin-top: 18px;
+  color: #7c3aed;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

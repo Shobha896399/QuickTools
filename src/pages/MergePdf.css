@@ -1,0 +1,155 @@
+.merge-pdf-page {
+  min-height: 100vh;
+  padding: 60px 20px;
+  text-align: center;
+  background: #f8fafc;
+  caret-color: transparent;
+}
+
+.merge-pdf-page h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+  color: #1e293b;
+}
+
+.merge-pdf-page > p {
+  color: #64748b;
+  margin-bottom: 40px;
+}
+.merge-upload-box {
+  max-width: 650px;
+  margin: auto;
+  padding: 45px 20px;
+  background: white;
+  border: 2px dashed #cbd5e1;
+  border-radius: 15px;
+}
+
+.merge-upload-box h2 {
+  margin: 15px 0 10px;
+  color: #1e293b;
+}
+
+.merge-upload-box > p {
+  color: #64748b;
+}
+
+.merge-upload-box .upload-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.merge-upload-box .upload-button {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 25px;
+  background: #7c3aed;
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  caret-color: transparent;
+  transition: 0.3s;
+}
+
+.merge-upload-box .upload-button:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}
+
+.merge-upload-box .selected-count {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.selected-pdf-list {
+  max-width: 650px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.selected-pdf-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 18px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  text-align: left;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+.selected-pdf-item span {
+  flex: 1;
+  min-width: 0;
+  overflow: anywhere;
+}
+.remove-pdf-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.remove-pdf-btn:hover {
+  background: #fecaca;
+  transform: scale(1.1);
+}
+.pdf-order-buttons {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pdf-order-buttons button {
+  width: 28px;
+  height: 28px;
+  background: #ede9fe;
+  color: #7c3aed;
+  border: none;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pdf-order-buttons button:hover:not(:disabled) {
+  background: #ddd6fe;
+}
+
+.pdf-order-buttons button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.merge-pdf-button {
+  margin-top: 25px;
+  padding: 13px 30px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.merge-pdf-button:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}

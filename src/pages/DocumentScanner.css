@@ -193,3 +193,156 @@
 .scanner-convert-btn:hover {
     background: #542bb0;
 }
+/* Live camera scanner */
+
+.scanner-camera-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.scanner-camera-content {
+    width: 100%;
+    max-width: 550px;
+    text-align: center;
+    color: white;
+}
+
+.scanner-camera-content h2 {
+    margin-bottom: 8px;
+}
+
+.scanner-camera-content p {
+    color: #ddd;
+}
+
+.scanner-camera-stage {
+    position: relative;
+    width: 100%;
+    max-height: 65vh;
+    overflow: hidden;
+    background: #111;
+    border-radius: 12px;
+    touch-action: none;
+    margin: 18px auto;
+}
+
+.scanner-camera-stage video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+}
+
+.scanner-crop-box {
+    position: absolute;
+    border: 2px solid #00ff9d;
+    box-sizing: border-box;
+    cursor: move;
+    touch-action: none;
+    background: rgba(0, 255, 157, 0.05);
+}
+
+.crop-instruction {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.crop-handle {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #00ff9d;
+    border: 2px solid white;
+    border-radius: 50%;
+    touch-action: none;
+}
+
+.crop-handle.top-left {
+    top: -10px;
+    left: -10px;
+    cursor: nwse-resize;
+}
+
+.crop-handle.top-right {
+    top: -10px;
+    right: -10px;
+    cursor: nesw-resize;
+}
+
+.crop-handle.bottom-left {
+    bottom: -10px;
+    left: -10px;
+    cursor: nesw-resize;
+}
+
+.crop-handle.bottom-right {
+    bottom: -10px;
+    right: -10px;
+    cursor: nwse-resize;
+}
+
+.scanner-camera-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.scanner-capture-btn,
+.scanner-cancel-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.scanner-capture-btn {
+    background: #00c982;
+    color: white;
+}
+
+.scanner-cancel-btn {
+    background: #444;
+    color: white;
+}
+
+.scanner-capture-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.scanner-camera-error {
+    color: #ff7777 !important;
+    padding: 20px;
+}
+
+@media (max-width: 480px) {
+    .scanner-camera-content {
+        max-width: 100%;
+    }
+
+    .scanner-camera-stage {
+        max-height: 60vh;
+    }
+
+    .scanner-camera-actions button {
+        flex: 1;
+        padding: 12px 8px;
+        font-size: 13px;
+    }
+}

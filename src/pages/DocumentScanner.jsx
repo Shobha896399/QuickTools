@@ -1,4 +1,4 @@
-import { useState , useRef , useEffect} from 'react';
+import { useState, useRef, useEffect } from 'react';
 import './DocumentScanner.css';
 import { PDFDocument } from 'pdf-lib';
 
@@ -73,13 +73,58 @@ const findContentBounds = (imageData, width, height) => {
         height: bottom - top + 1,
     };
 };
+const detectLiveCrop = (video, canvas) => {
+    if (!video.videoWidth || !video.videoHeight) return null;
+
+    const width = 320;
+    const height = Math.round(
+        width * video.videoHeight / video.videoWidth
+    );
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext('2d', {
+        willReadFrequently: true,
+    });
+
+    if (!context) return null;
+
+    context.drawImage(video, 0, 0, width, height);
+
+    const imageData = context.getImageData(
+        0, 0, width, height
+    );
+
+    const bounds = findContentBounds(
+        imageData,
+        width,
+        height
+    );
+
+    // Ignore detections that cover almost the entire camera view
+    if (
+        bounds.width > width * 0.95 ||
+        bounds.height > height * 0.95
+    ) {
+        return null;
+    }
+
+    return {
+        x: bounds.left / width * 100,
+        y: bounds.top / height * 100,
+        width: bounds.width / width * 100,
+        height: bounds.height / height * 100,
+    };
+};
 
 // Crop and enhance the image
-const processDocumentImage = async (file) => {
+const processDocumentImage = async (file, cropToContent = true) => {
     const bitmap = await createImageBitmap(file);
 
     try {
-        const maxSize = 1600;
+        // Preserve more original resolution
+        const maxSize = 2400;
 
         const scale = Math.min(
             1,
@@ -102,28 +147,27 @@ const processDocumentImage = async (file) => {
         context.fillStyle = '#ffffff';
         context.fillRect(0, 0, canvas.width, canvas.height);
 
-        context.drawImage(
-            bitmap,
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
-        const imageData = context.getImageData(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
+        let bounds = {
+            left: 0,
+            top: 0,
+            width: canvas.width,
+            height: canvas.height,
+        };
 
-        const bounds = findContentBounds(
-            imageData,
-            canvas.width,
-            canvas.height
-        );
+        if (cropToContent) {
+            const imageData = context.getImageData(
+                0, 0, canvas.width, canvas.height
+            );
 
-        // Crop only the detected content area
+            bounds = findContentBounds(
+                imageData,
+                canvas.width,
+                canvas.height
+            );
+        }
+
         const croppedCanvas = document.createElement('canvas');
 
         croppedCanvas.width = bounds.width;
@@ -137,6 +181,11 @@ const processDocumentImage = async (file) => {
             throw new Error('Image crop failed.');
         }
 
+        croppedContext.fillStyle = '#ffffff';
+        croppedContext.fillRect(
+            0, 0, croppedCanvas.width, croppedCanvas.height
+        );
+
         croppedContext.drawImage(
             canvas,
             bounds.left,
@@ -149,15 +198,14 @@ const processDocumentImage = async (file) => {
             bounds.height
         );
 
-        // Make the background white and text clearer
-        const croppedData = croppedContext.getImageData(
-            0,
-            0,
+        // Gentle grayscale enhancement
+        const imageData = croppedContext.getImageData(
+            0, 0,
             croppedCanvas.width,
             croppedCanvas.height
         );
 
-        const data = croppedData.data;
+        const data = imageData.data;
 
         for (let i = 0; i < data.length; i += 4) {
             const brightness =
@@ -165,16 +213,14 @@ const processDocumentImage = async (file) => {
                 0.587 * data[i + 1] +
                 0.114 * data[i + 2];
 
-            let enhanced;
+            let enhanced = Math.round(
+                (brightness - 25) * 1.08
+            );
 
-            if (brightness >= 225) {
+            enhanced = Math.max(0, Math.min(255, enhanced));
+
+            if (brightness >= 235) {
                 enhanced = 255;
-            } else if (brightness <= 55) {
-                enhanced = 0;
-            } else {
-                enhanced = Math.round(
-                    ((brightness - 55) / 170) * 255
-                );
             }
 
             data[i] = enhanced;
@@ -183,19 +229,16 @@ const processDocumentImage = async (file) => {
             data[i + 3] = 255;
         }
 
-        croppedContext.putImageData(croppedData, 0, 0);
+        croppedContext.putImageData(imageData, 0, 0);
 
         const blob = await new Promise((resolve, reject) => {
             croppedCanvas.toBlob(
-                (result) => {
-                    if (result) {
-                        resolve(result);
-                    } else {
-                        reject(new Error('Image processing failed.'));
-                    }
+                result => {
+                    if (result) resolve(result);
+                    else reject(new Error('Image processing failed.'));
                 },
                 'image/jpeg',
-                0.9
+                0.96
             );
         });
 
@@ -209,7 +252,6 @@ const processDocumentImage = async (file) => {
         bitmap.close();
     }
 };
-
 function DocumentScanner() {
     const [images, setImages] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
@@ -229,6 +271,8 @@ function DocumentScanner() {
     const stageRef = useRef(null);
     const streamRef = useRef(null);
     const dragRef = useRef(null);
+    const detectionCanvasRef = useRef(null);
+    const manualCropRef = useRef(false);
 
     // Open live camera
     useEffect(() => {
@@ -273,6 +317,46 @@ function DocumentScanner() {
             }
         };
     }, [cameraOpen]);
+    useEffect(() => {
+        if (!cameraOpen || !videoSize) return;
+
+        let interval;
+
+        const scanFrame = () => {
+            const video = videoRef.current;
+
+            if (
+                !video ||
+                video.readyState < 2 ||
+                manualCropRef.current
+            ) {
+                return;
+            }
+
+            if (!detectionCanvasRef.current) {
+                detectionCanvasRef.current =
+                    document.createElement('canvas');
+            }
+
+            const detected = detectLiveCrop(
+                video,
+                detectionCanvasRef.current
+            );
+
+            if (!detected) return;
+
+            setCrop(previous => ({
+                x: previous.x * 0.35 + detected.x * 0.65,
+                y: previous.y * 0.35 + detected.y * 0.65,
+                width: previous.width * 0.35 + detected.width * 0.65,
+                height: previous.height * 0.35 + detected.height * 0.65,
+            }));
+        };
+
+        interval = setInterval(scanFrame, 500);
+
+        return () => clearInterval(interval);
+    }, [cameraOpen, videoSize]);
 
     const closeCamera = () => {
         setCameraOpen(false);
@@ -293,14 +377,17 @@ function DocumentScanner() {
     };
 
     // Add processed images
-    const addFiles = async (selectedFiles) => {
+    const addFiles = async (selectedFiles, cropToContent = true) => {
         if (!selectedFiles.length) return;
 
         try {
             const optimizedFiles = [];
 
             for (const file of selectedFiles) {
-                const optimizedFile = await processDocumentImage(file);
+                const optimizedFile = await processDocumentImage(
+                    file,
+                    cropToContent
+                );
                 optimizedFiles.push(optimizedFile);
             }
 
@@ -330,6 +417,7 @@ function DocumentScanner() {
 
         const handle = event.target.dataset.handle || 'move';
 
+        manualCropRef.current = true;
         dragRef.current = {
             mode: handle,
             startX: event.clientX,
@@ -430,7 +518,7 @@ function DocumentScanner() {
                 { type: 'image/jpeg' }
             );
 
-            await addFiles([file]);
+            await addFiles([file], false);
             closeCamera();
 
         }, 'image/jpeg', 0.95);
@@ -552,7 +640,7 @@ function DocumentScanner() {
                     onClick={() => {
                         setCameraError('');
                         setCrop({ x: 10, y: 10, width: 80, height: 80 });
-                        alert('new quicktools camera')
+                        manualCropRef.current = false;
                         setCameraOpen(true);
                     }}
                 >

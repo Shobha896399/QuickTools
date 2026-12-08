@@ -332,6 +332,7 @@ function DocumentScanner() {
             ) {
                 return;
             }
+            console.log('Scanning frame for content detection...');
 
             if (!detectionCanvasRef.current) {
                 detectionCanvasRef.current =

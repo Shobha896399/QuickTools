@@ -9,24 +9,34 @@ const findContentBounds = (imageData, width, height) => {
     const rowCounts = new Array(height).fill(0);
     const columnCounts = new Array(width).fill(0);
 
+    // Detect bright paper pixels
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
             const index = (y * width + x) * 4;
 
-            const brightness =
-                0.299 * pixels[index] +
-                0.587 * pixels[index + 1] +
-                0.114 * pixels[index + 2];
+            const r = pixels[index];
+            const g = pixels[index + 1];
+            const b = pixels[index + 2];
 
-            if (brightness < 190) {
+            const brightness =
+                0.299 * r + 0.587 * g + 0.114 * b;
+
+            const isPaper =
+                brightness > 175 &&
+                r > 150 &&
+                g > 150 &&
+                b > 150;
+
+            if (isPaper) {
                 rowCounts[y]++;
                 columnCounts[x]++;
             }
         }
     }
 
-    const rowThreshold = Math.max(2, width * 0.001);
-    const columnThreshold = Math.max(2, height * 0.001);
+    // A row/column must contain enough bright pixels
+    const rowThreshold = width * 0.35;
+    const columnThreshold = height * 0.35;
 
     let top = -1;
     let bottom = -1;
@@ -47,19 +57,17 @@ const findContentBounds = (imageData, width, height) => {
         }
     }
 
-    if (top === -1 || left === -1 || bottom < top || right < left) {
-        return { left: 0, top: 0, width, height };
+    if (
+        top === -1 ||
+        left === -1 ||
+        bottom <= top ||
+        right <= left
+    ) {
+        return null;
     }
 
-    const paddingX = Math.max(
-        18,
-        Math.round((right - left + 1) * 0.04)
-    );
-
-    const paddingY = Math.max(
-        18,
-        Math.round((bottom - top + 1) * 0.04)
-    );
+    const paddingX = Math.round((right - left) * 0.02);
+    const paddingY = Math.round((bottom - top) * 0.02);
 
     left = Math.max(0, left - paddingX);
     top = Math.max(0, top - paddingY);
@@ -102,7 +110,14 @@ const detectLiveCrop = (video, canvas) => {
         height
     );
 
-    // Ignore detections that cover almost the entire camera view
+    // Important: no detection means no update
+    if (!bounds) {
+        console.log('Paper not detected');
+        return null;
+    }
+
+    console.log('Paper detected:', bounds);
+
     if (
         bounds.width > width * 0.95 ||
         bounds.height > height * 0.95
@@ -166,6 +181,14 @@ const processDocumentImage = async (file, cropToContent = true) => {
                 canvas.width,
                 canvas.height
             );
+            if (!bounds) {
+                bounds = {
+                    left: 0,
+                    top: 0,
+                    width: canvas.width,
+                    height: canvas.height,
+                };
+            }
         }
 
         const croppedCanvas = document.createElement('canvas');
@@ -259,6 +282,7 @@ function DocumentScanner() {
     const [cameraOpen, setCameraOpen] = useState(false);
     const [cameraError, setCameraError] = useState('');
     const [videoSize, setVideoSize] = useState(null);
+    const [debugInfo, setDebugInfo] = useState('Camera waiting...');
 
     const [crop, setCrop] = useState({
         x: 10,
@@ -319,11 +343,17 @@ function DocumentScanner() {
     }, [cameraOpen]);
     useEffect(() => {
         if (!cameraOpen || !videoSize) return;
+        console.log('Camera is open and video size is set, starting content detection...', videoSize);
 
         let interval;
 
         const scanFrame = () => {
             const video = videoRef.current;
+            setDebugInfo(
+                `Video: ${video?.videoWidth} × ${video?.videoHeight}
+            Ready: ${video?.readyState}
+            Manual: ${manualCropRef.current}`
+            );
 
             if (
                 !video ||
@@ -332,6 +362,13 @@ function DocumentScanner() {
             ) {
                 return;
             }
+            console.log(
+                'CAMERA CHECK:',
+                video.videoWidth,
+                video.videoHeight,
+                video.readyState,
+                manualCropRef.current
+            );
             console.log('Scanning frame for content detection...');
 
             if (!detectionCanvasRef.current) {
@@ -343,6 +380,7 @@ function DocumentScanner() {
                 video,
                 detectionCanvasRef.current
             );
+            console.log('Detected crop area:', detected);
 
             if (!detected) return;
 
@@ -367,6 +405,7 @@ function DocumentScanner() {
     };
 
     const handleVideoReady = () => {
+        console.log('Video metadata loaded, setting video size...');
         const video = videoRef.current;
 
         if (video) {
@@ -737,6 +776,13 @@ function DocumentScanner() {
                                     muted
                                     onLoadedMetadata={handleVideoReady}
                                 />
+                                <p style={{
+                                    color: 'white',
+                                    fontSize: '12px',
+                                    textAlign: 'center'
+                                }}>
+                                    {debugInfo}
+                                </p>
 
                                 {videoSize && (
                                     <div

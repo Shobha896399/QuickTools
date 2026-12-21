@@ -392,7 +392,7 @@ function DocumentScanner() {
             }));
         };
 
-        interval = setInterval(scanFrame, 500);
+        interval = setInterval(scanFrame, 150);
 
         return () => clearInterval(interval);
     }, [cameraOpen, videoSize]);

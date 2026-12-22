@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import './DocumentScanner.css';
 import { PDFDocument } from 'pdf-lib';
+import cvModule from '@techstark/opencv-js';
 
 // Detect the area containing written or printed content
 const findContentBounds = (imageData, width, height) => {
@@ -274,6 +275,36 @@ const processDocumentImage = async (file, cropToContent = true) => {
     } finally {
         bitmap.close();
     }
+};
+let openCVReadyPromise = null;
+
+const waitForOpenCV = () => {
+    if (!openCVReadyPromise) {
+        openCVReadyPromise = (async () => {
+            if (cvModule instanceof Promise) {
+                return await cvModule;
+            }
+
+            if (cvModule.Mat) {
+                return cvModule;
+            }
+
+            await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    reject(new Error('OpenCV loading timed out.'));
+                }, 30000);
+
+                cvModule.onRuntimeInitialized = () => {
+                    clearTimeout(timeout);
+                    resolve();
+                };
+            });
+
+            return cvModule;
+        })();
+    }
+
+    return openCVReadyPromise;
 };
 function DocumentScanner() {
     const [images, setImages] = useState([]);

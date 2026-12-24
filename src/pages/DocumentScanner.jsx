@@ -82,58 +82,149 @@ const findContentBounds = (imageData, width, height) => {
         height: bottom - top + 1,
     };
 };
-const detectLiveCrop = (video, canvas) => {
-    if (!video.videoWidth || !video.videoHeight) return null;
+const detectLiveCrop = (video, canvas, cv) => {
+    if (!video || video.readyState < 2 || !cv?.Mat) return null;
 
-    const width = 320;
-    const height = Math.round(
-        width * video.videoHeight / video.videoWidth
-    );
+    const width = 480;
+    const height = 360;
 
     canvas.width = width;
     canvas.height = height;
 
-    const context = canvas.getContext('2d', {
-        willReadFrequently: true,
-    });
-
-    if (!context) return null;
-
+    const context = canvas.getContext('2d');
     context.drawImage(video, 0, 0, width, height);
 
-    const imageData = context.getImageData(
-        0, 0, width, height
-    );
+    let src, gray, blurred, edges, binary, combined;
+    let closed, hierarchy, contours, kernel;
 
-    const bounds = findContentBounds(
-        imageData,
-        width,
-        height
-    );
+    try {
+        src = cv.imread(canvas);
+        gray = new cv.Mat();
+        blurred = new cv.Mat();
+        edges = new cv.Mat();
+        binary = new cv.Mat();
+        combined = new cv.Mat();
+        closed = new cv.Mat();
+        hierarchy = new cv.Mat();
+        contours = new cv.MatVector();
 
-    // Important: no detection means no update
-    if (!bounds) {
-        console.log('Paper not detected');
+        cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+
+        cv.GaussianBlur(
+            gray,
+            blurred,
+            new cv.Size(3, 3),
+            0
+        );
+
+        // Detect edges in text, photos, logos and symbols
+        cv.Canny(blurred, edges, 35, 110);
+
+        // Detect dark and light details on different backgrounds
+        cv.adaptiveThreshold(
+            blurred,
+            binary,
+            255,
+            cv.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv.THRESH_BINARY_INV,
+            31,
+            10
+        );
+
+        // Combine both detection methods
+        cv.bitwise_or(binary, edges, combined);
+
+        // Join nearby text and image details
+        kernel = cv.Mat.ones(9, 9, cv.CV_8U);
+
+        cv.morphologyEx(
+            combined,
+            closed,
+            cv.MORPH_CLOSE,
+            kernel
+        );
+
+        cv.findContours(
+            closed,
+            contours,
+            hierarchy,
+            cv.RETR_EXTERNAL,
+            cv.CHAIN_APPROX_SIMPLE
+        );
+
+        let minX = width;
+        let minY = height;
+        let maxX = 0;
+        let maxY = 0;
+        let found = false;
+
+        for (let i = 0; i < contours.size(); i++) {
+            const contour = contours.get(i);
+
+            try {
+                const area = cv.contourArea(contour);
+
+                if (area < 20) continue;
+
+                const rect = cv.boundingRect(contour);
+
+                if (rect.width < 3 || rect.height < 3) continue;
+
+                minX = Math.min(minX, rect.x);
+                minY = Math.min(minY, rect.y);
+                maxX = Math.max(maxX, rect.x + rect.width);
+                maxY = Math.max(maxY, rect.y + rect.height);
+
+                found = true;
+            } finally {
+                contour.delete();
+            }
+        }
+
+        if (!found) return null;
+
+        const padding = 8;
+
+        minX = Math.max(0, minX - padding);
+        minY = Math.max(0, minY - padding);
+        maxX = Math.min(width, maxX + padding);
+        maxY = Math.min(height, maxY + padding);
+
+        const detectedWidth = maxX - minX;
+        const detectedHeight = maxY - minY;
+
+        // Ignore detection covering almost the entire camera frame
+        if (
+            detectedWidth * detectedHeight >
+            width * height * 0.92
+        ) {
+            return null;
+        }
+
+        return {
+            x: (minX / width) * 100,
+            y: (minY / height) * 100,
+            width: (detectedWidth / width) * 100,
+            height: (detectedHeight / height) * 100
+        };
+
+    } catch (error) {
+        console.error('OpenCV detection error:', error);
         return null;
+
+    } finally {
+        if (src) src.delete();
+        if (gray) gray.delete();
+        if (blurred) blurred.delete();
+        if (edges) edges.delete();
+        if (binary) binary.delete();
+        if (combined) combined.delete();
+        if (closed) closed.delete();
+        if (hierarchy) hierarchy.delete();
+        if (contours) contours.delete();
+        if (kernel) kernel.delete();
     }
-
-    console.log('Paper detected:', bounds);
-
-    if (
-        bounds.width > width * 0.95 ||
-        bounds.height > height * 0.95
-    ) {
-        return null;
-    }
-
-    return {
-        x: bounds.left / width * 100,
-        y: bounds.top / height * 100,
-        width: bounds.width / width * 100,
-        height: bounds.height / height * 100,
-    };
 };
-
 // Crop and enhance the image
 const processDocumentImage = async (file, cropToContent = true) => {
     const bitmap = await createImageBitmap(file);
@@ -374,16 +465,18 @@ function DocumentScanner() {
     }, [cameraOpen]);
     useEffect(() => {
         if (!cameraOpen || !videoSize) return;
-        console.log('Camera is open and video size is set, starting content detection...', videoSize);
 
         let interval;
+        let cancelled = false;
+        let cv;
 
         const scanFrame = () => {
             const video = videoRef.current;
+
             setDebugInfo(
                 `Video: ${video?.videoWidth} × ${video?.videoHeight}
-            Ready: ${video?.readyState}
-            Manual: ${manualCropRef.current}`
+                Ready: ${video?.readyState}
+                Manual: ${manualCropRef.current}`
             );
 
             if (
@@ -393,14 +486,6 @@ function DocumentScanner() {
             ) {
                 return;
             }
-            console.log(
-                'CAMERA CHECK:',
-                video.videoWidth,
-                video.videoHeight,
-                video.readyState,
-                manualCropRef.current
-            );
-            console.log('Scanning frame for content detection...');
 
             if (!detectionCanvasRef.current) {
                 detectionCanvasRef.current =
@@ -409,9 +494,11 @@ function DocumentScanner() {
 
             const detected = detectLiveCrop(
                 video,
-                detectionCanvasRef.current
+                detectionCanvasRef.current,
+                cv
             );
-            console.log('Detected crop area:', detected);
+
+            console.log('OpenCV detected crop:', detected);
 
             if (!detected) return;
 
@@ -423,11 +510,37 @@ function DocumentScanner() {
             }));
         };
 
-        interval = setInterval(scanFrame, 150);
+        const startDetection = async () => {
+            try {
+                console.log('Waiting for OpenCV...');
+                console.log('OpenCV module:', cvModule);
+                cv = await waitForOpenCV();
+                console.log('OpenCV module loaded:', cv);
 
-        return () => clearInterval(interval);
+                if (cancelled) return;
+
+                if (!cv || !cv.Mat) {
+                    throw new Error('OpenCV is not ready.');
+                }
+
+                console.log('OpenCV is ready!');
+
+                interval = setInterval(scanFrame, 250);
+
+            } catch (error) {
+                console.error('OpenCV loading failed:', error);
+                setDebugInfo('OpenCV error: ' + error.message);
+            }
+        };
+
+        startDetection();
+
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+        };
+
     }, [cameraOpen, videoSize]);
-
     const closeCamera = () => {
         setCameraOpen(false);
         setVideoSize(null);

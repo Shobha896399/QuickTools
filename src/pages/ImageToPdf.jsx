@@ -137,7 +137,9 @@ function ImageToPdf() {
       </div>
       {images.length > 0 && (
         <div className="image-preview">
-          <h2>Selected Images ({images.length})</h2>
+          <h2>
+            Selected {images.length === 1 ? 'Image' : 'Images'} ({images.length})
+          </h2>
 
           <div className="preview-grid">
             {images.map((image, index) => (

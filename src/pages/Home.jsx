@@ -172,7 +172,7 @@ function Home() {
                             filteredTools.map((tool) => (
                                 <Link to={tool.name === "Image to PDF" ? "/image-to-pdf": 
                                 tool.name === "PDF to JPG"? "/pdf-to-jpg": tool.name === "Merge PDF"? "/merge-pdf": 
-                                tool.name === "PDF Compressor"? "/pdf-compressor" : tool.name === "Document Scanner" ? "/document-scanner" : "#"} className="tool-card"key={tool.name}>
+                                tool.name === "PDF Compressor"? "/pdf-compressor" : tool.name === "Document Scanner" ? "/document-scanner" : tool.name === "Image Compressor" ? "/image-compressor" : "#"} className="tool-card"key={tool.name}>
                                     <div className="tool-icon">{tool.icon}</div>
                                     <h3>{tool.name}</h3>
                                     <p>{tool.description}</p>

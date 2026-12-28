@@ -31,55 +31,61 @@ function PdfToJpg() {
   };
   const loadPdf = async (file, currentUploadId) => {
     try {
-      const fileReader = new FileReader();
+      const arrayBuffer = await file.arrayBuffer();
 
-      fileReader.onload = async () => {
-        const typedArray = new Uint8Array(fileReader.result);
+      const typedArray = new Uint8Array(arrayBuffer);
 
-        const pdf = await pdfjsLib.getDocument({
-          data: typedArray,
+      const pdf = await pdfjsLib.getDocument({
+        data: typedArray,
+      }).promise;
+
+      if (currentUploadId !== uploadId.current) return;
+
+      setTotalPages(pdf.numPages);
+
+      const images = [];
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+
+        const viewport = page.getViewport({ scale: 1.5 });
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: context,
+          viewport,
         }).promise;
 
         if (currentUploadId !== uploadId.current) return;
-        setTotalPages(pdf.numPages);
-        const images = [];
 
-        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-          const page = await pdf.getPage(pageNumber);
+        const imageUrl = canvas.toDataURL('image/jpeg');
 
-          const viewport = page.getViewport({ scale: 1.5 });
+        images.push({
+          pageNumber,
+          imageUrl,
+        });
+      }
 
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d');
+      if (currentUploadId !== uploadId.current) return;
 
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-
-          await page.render({
-            canvasContext: context,
-            viewport: viewport,
-          }).promise;
-          if (currentUploadId !== uploadId.current) return;
-
-
-          const imageUrl = canvas.toDataURL('image/jpeg');
-
-          images.push({
-            pageNumber,
-            imageUrl,
-          });
-        }
-
-        if (currentUploadId !== uploadId.current) return;
-        setPreviewImages(images);
-        setPreviewImage('');
-      };
-
-      fileReader.readAsArrayBuffer(file);
+      setPreviewImages(images);
+      setPreviewImage('');
 
     } catch (error) {
+      if (currentUploadId !== uploadId.current) return;
+
       console.error('PDF Loading Error:', error);
-      alert('Unable to read this PDF file.');
+
+      setPdfFile(null);
+      setTotalPages(0);
+      setPreviewImages([]);
+
+      alert('Unable to convert this PDF. Please try another PDF file.');
     }
   };
   const handleDownloadAll = async () => {

@@ -1,0 +1,311 @@
+.image-compressor-page {
+    min-height: 100vh;
+    padding: 60px 20px;
+    background: #f5f6fa;
+    color: #222;
+}
+
+.image-compressor-container {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.image-compressor-container h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+    color: #29234f;
+}
+
+.image-compressor-container > p {
+    color: #666;
+    font-size: 16px;
+    margin-bottom: 35px;
+}
+
+.image-upload-box {
+    background: white;
+    border: 2px dashed #8b75e8;
+    border-radius: 18px;
+    padding: 55px 20px;
+    margin: 30px auto;
+    max-width: 650px;
+}
+
+.upload-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.image-upload-box h2 {
+    margin-bottom: 10px;
+    color: #30275f;
+}
+
+.image-upload-box p {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.image-upload-box input {
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+.selected-images-section {
+    margin-top: 45px;
+}
+
+.selected-images-section h2 {
+    color: #29234f;
+    margin-bottom: 25px;
+}
+
+.image-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.image-preview-card {
+    background: white;
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+    text-align: left;
+    overflow: hidden;
+}
+
+.image-preview-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f3f3f3;
+}
+
+.image-preview-info {
+    margin: 12px 0;
+}
+
+.image-preview-info p {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    margin-bottom: 6px;
+}
+
+.image-preview-info span {
+    color: #777;
+    font-size: 13px;
+}
+
+.image-preview-card {
+    position: relative;
+    background: white;
+    border-radius: 12px;
+    padding: 10px;
+    width: 100%;
+    max-width: 240px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.image-preview-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #f3f3f3;
+}
+
+.remove-image-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    color: #e53935;
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.image-preview-card button:hover {
+    background: #ffe5e5;
+}
+
+@media (max-width: 600px) {
+    .image-compressor-page {
+        padding: 35px 15px;
+    }
+
+    .image-compressor-container h1 {
+        font-size: 29px;
+    }
+
+    .image-preview-grid {
+
+        grid-template-columns: 1fr;
+    }
+}
+.quality-section {
+    max-width: 500px;
+    margin: 35px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.quality-section h2 {
+    color: #29234f;
+    margin-bottom: 15px;
+}
+
+.quality-section input {
+    width: 100%;
+    cursor: pointer;
+    accent-color: #8065e8;
+}
+
+.quality-section p {
+    margin-top: 10px;
+    color: #666;
+    font-weight: 600;
+}
+.compressed-results {
+    margin-top: 40px;
+}
+
+.compressed-results h2 {
+    color: #29234f;
+    margin-bottom: 25px;
+}
+
+.compressed-results .image-preview-card {
+    border: 1px solid #e5e1f5;
+}
+
+.compressed-results .image-preview-info span {
+    display: inline-block;
+    margin-top: 5px;
+    color: #555;
+    font-size: 13px;
+}
+.preview-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8065e8;
+    margin-bottom: 8px;
+}
+.comparison-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.comparison-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.comparison-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: #f3f3f3;
+    border-radius: 8px;
+}
+
+.comparison-card span {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #666;
+}
+
+@media (max-width: 450px) {
+    .comparison-card {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .comparison-card img {
+        height: 120px;
+    }
+}
+.download-all-btn {
+    display: block;
+    margin: 25px auto;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 9px;
+    background: #7255d9;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.download-all-btn:hover {
+    background: #5c42bd;
+}
+.quality-section button {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    margin: 22px auto 5px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #7255d9;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.quality-section button:hover {
+    background: #5c42bd;
+    transform: translateY(-2px);
+}
+
+.quality-section button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+    transform: none;
+}
+.image-upload-box input[type="file"] {
+    display: none;
+}
+
+.custom-upload-btn {
+    display: inline-block;
+    padding: 11px 24px;
+    background: #7255d9;
+    color: white;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.custom-upload-btn:hover {
+    background: #5c42bd;
+}

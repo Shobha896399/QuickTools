@@ -52,24 +52,30 @@
 }
 
 .preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
 }
 
 .preview-item {
+  width: 174px;
+  box-sizing: border-box;
   background: white;
   padding: 12px;
   border-radius: 12px;
   border: 1px solid #e5e7eb;
   overflow: hidden;
+  position: relative;
 }
 
 .preview-item img {
   width: 100%;
   height: 130px;
   object-fit: contain;
+  object-position: center;
   display: block;
+  margin: 0 auto;
 }
 
 .preview-item p {

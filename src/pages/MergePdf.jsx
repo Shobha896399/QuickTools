@@ -33,68 +33,55 @@ function MergePdf() {
         setPdfFiles(newFiles);
     };
     const handleMergePdf = async () => {
-  if (pdfFiles.length < 2) {
-    alert('Please select at least 2 PDF files!');
-    return;
-  }
+        if (pdfFiles.length < 2) {
+            alert('Please select at least 2 PDF files!');
+            return;
+        }
 
-  try {
-    const mergedPdf = await PDFDocument.create();
+        try {
+            const mergedPdf = await PDFDocument.create();
 
-    for (const file of pdfFiles) {
-      const fileBytes = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(fileBytes);
+            for (const file of pdfFiles) {
+                const fileBytes = await file.arrayBuffer();
+                const pdf = await PDFDocument.load(fileBytes);
 
-      const copiedPages = await mergedPdf.copyPages(
-        pdf,
-        pdf.getPageIndices()
-      );
+                const copiedPages = await mergedPdf.copyPages(
+                    pdf,
+                    pdf.getPageIndices()
+                );
 
-      copiedPages.forEach((page) => {
-        mergedPdf.addPage(page);
-      });
-    }
+                copiedPages.forEach((page) => {
+                    mergedPdf.addPage(page);
+                });
+            }
 
-    const mergedPdfBytes = await mergedPdf.save();
+            const mergedPdfBytes = await mergedPdf.save();
 
-    const blob = new Blob([mergedPdfBytes], {
-      type: 'application/pdf',
-    });
+            const blob = new Blob([mergedPdfBytes], {
+                type: 'application/pdf',
+            });
 
-    if (!window.showSaveFilePicker) {
-      alert('Your browser does not support this save option.');
-      return;
-    }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
 
-    const fileHandle = await window.showSaveFilePicker({
-      suggestedName: 'QuickTools-Merged-PDF.pdf',
-      types: [
-        {
-          description: 'PDF File',
-          accept: {
-            'application/pdf': ['.pdf'],
-          },
-        },
-      ],
-    });
+            link.href = url;
+            link.download = 'QuickTools-Merged-PDF.pdf';
 
-    const writable = await fileHandle.createWritable();
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
 
-    await writable.write(blob);
-    await writable.close();
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
 
-    // Clear selected PDFs after successful save
-    setPdfFiles([]);
+            setPdfFiles([]);
 
-  } catch (error) {
-    if (error.name === 'AbortError') {
-      return;
-    }
-
-    console.error('PDF Merge Error:', error);
-    alert('Unable to merge PDF files.');
-  }
-};
+        } catch (error) {
+            console.error('PDF Merge Error:', error);
+            alert('Merge Error: ' + error.message);
+        }
+    };
 
     return (
         <div className="merge-pdf-page">

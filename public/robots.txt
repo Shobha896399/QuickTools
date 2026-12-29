@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quicktools-web-gamma.vercel.app/sitemap.xml

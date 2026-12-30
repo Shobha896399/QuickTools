@@ -170,9 +170,9 @@ function Home() {
                     <div className="tools-grid">
                         {filteredTools.length > 0 ? (
                             filteredTools.map((tool) => (
-                                <Link to={tool.name === "Image to PDF" ? "/image-to-pdf": 
-                                tool.name === "PDF to JPG"? "/pdf-to-jpg": tool.name === "Merge PDF"? "/merge-pdf": 
-                                tool.name === "PDF Compressor"? "/pdf-compressor" : tool.name === "Document Scanner" ? "/document-scanner" : tool.name === "Image Compressor" ? "/image-compressor" : "#"} className="tool-card"key={tool.name}>
+                                <Link to={tool.name === "Image to PDF" ? "/image-to-pdf" :
+                                    tool.name === "PDF to JPG" ? "/pdf-to-jpg" : tool.name === "Merge PDF" ? "/merge-pdf" :
+                                        tool.name === "PDF Compressor" ? "/pdf-compressor" : tool.name === "Document Scanner" ? "/document-scanner" : tool.name === "Image Compressor" ? "/image-compressor" : "#"} className="tool-card" key={tool.name}>
                                     <div className="tool-icon">{tool.icon}</div>
                                     <h3>{tool.name}</h3>
                                     <p>{tool.description}</p>
@@ -249,11 +249,13 @@ function Home() {
 
                     <div className="footer-links">
                         <h3>Popular Tools</h3>
-                        <a href="#tools">Image to PDF</a>
-                        <a href="#tools">PDF to JPG</a>
-                        <a href="#tools">PDF Compressor</a>
+                        <Link to="/image-to-pdf">Image to PDF</Link>
+                        <Link to="/pdf-to-jpg">PDF to JPG</Link>
+                        <Link to="/merge-pdf">Merge PDF</Link>
+                        <Link to="/image-compressor">Image Compressor</Link>
+                        <Link to="/document-scanner">Document Scanner</Link>
+                        <Link to="/pdf-compressor">PDF Compressor</Link>
                     </div>
-
                 </div>
 
                 <div className="footer-bottom">

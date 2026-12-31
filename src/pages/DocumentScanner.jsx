@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import './DocumentScanner.css';
 import { PDFDocument } from 'pdf-lib';
 import cvModule from '@techstark/opencv-js';
+import { Helmet } from 'react-helmet-async';
 
 // Detect the area containing written or printed content
 const findContentBounds = (imageData, width, height) => {
@@ -791,197 +792,206 @@ function DocumentScanner() {
     };
 
     return (
-        <div className="document-scanner-page">
-            <h1>Document Scanner</h1>
-            <p>Scan your documents and convert them into PDF.</p>
-
-            <div className="scanner-upload-box">
-                <div className="scanner-icon">📷</div>
-
-                <h2>Scan Your Documents</h2>
-                <p>Take a photo or select images from your device.</p>
-
-                <input
-                    type="file"
-                    accept="image/*"
-                    id="camera-upload"
-                    hidden
-                    onChange={handleImageUpload}
+    <>
+            <Helmet>
+                <title>Document Scanner - Scan Documents to PDF Online | QuickTools</title>
+                <meta
+                    name="description"
+                    content="Scan documents using your camera or upload images with QuickTools. Crop, enhance and combine scanned pages into a PDF easily."
                 />
+            </Helmet>
+            <div className="document-scanner-page">
+                <h1>Document Scanner</h1>
+                <p>Scan your documents and convert them into PDF.</p>
 
-                <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    id="gallery-upload"
-                    hidden
-                    onChange={handleImageUpload}
-                />
+                <div className="scanner-upload-box">
+                    <div className="scanner-icon">📷</div>
 
-                <button
-                    type="button"
-                    className="scanner-button"
-                    onClick={() => {
-                        setCameraError('');
-                        setCrop({ x: 10, y: 10, width: 80, height: 80 });
-                        manualCropRef.current = false;
-                        setCameraOpen(true);
-                    }}
-                >
-                    📸 Open Camera
-                </button>
+                    <h2>Scan Your Documents</h2>
+                    <p>Take a photo or select images from your device.</p>
 
-                <label htmlFor="gallery-upload" className="scanner-button">
-                    🖼️ Choose from Gallery
-                </label>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        id="camera-upload"
+                        hidden
+                        onChange={handleImageUpload}
+                    />
 
-                <p className="scanner-count">
-                    {images.length} images selected
-                </p>
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        id="gallery-upload"
+                        hidden
+                        onChange={handleImageUpload}
+                    />
 
-                {images.length > 0 && (
                     <button
                         type="button"
-                        className="scanner-convert-btn"
-                        onClick={convertToPdf}
+                        className="scanner-button"
+                        onClick={() => {
+                            setCameraError('');
+                            setCrop({ x: 10, y: 10, width: 80, height: 80 });
+                            manualCropRef.current = false;
+                            setCameraOpen(true);
+                        }}
                     >
-                        📄 Convert to PDF
+                        📸 Open Camera
                     </button>
-                )}
 
-                {images.length > 0 && (
-                    <div className="scanner-file-list">
-                        {images.map((image, index) => (
-                            <div className="scanner-preview-item" key={`${image.name}-${index}`}>
-                                <img
-                                    src={imagePreviews[index]}
-                                    alt={image.name}
-                                    className="scanner-preview-image"
-                                />
+                    <label htmlFor="gallery-upload" className="scanner-button">
+                        🖼️ Choose from Gallery
+                    </label>
 
-                                <p>📄 {image.name}</p>
+                    <p className="scanner-count">
+                        {images.length} images selected
+                    </p>
 
-                                <div className="scanner-reorder-buttons">
+                    {images.length > 0 && (
+                        <button
+                            type="button"
+                            className="scanner-convert-btn"
+                            onClick={convertToPdf}
+                        >
+                            📄 Convert to PDF
+                        </button>
+                    )}
+
+                    {images.length > 0 && (
+                        <div className="scanner-file-list">
+                            {images.map((image, index) => (
+                                <div className="scanner-preview-item" key={`${image.name}-${index}`}>
+                                    <img
+                                        src={imagePreviews[index]}
+                                        alt={image.name}
+                                        className="scanner-preview-image"
+                                    />
+
+                                    <p>📄 {image.name}</p>
+
+                                    <div className="scanner-reorder-buttons">
+                                        <button
+                                            type="button"
+                                            onClick={() => moveImage(index, -1)}
+                                            disabled={index === 0}
+                                        >
+                                            ↑
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => moveImage(index, 1)}
+                                            disabled={index === images.length - 1}
+                                        >
+                                            ↓
+                                        </button>
+                                    </div>
+
                                     <button
                                         type="button"
-                                        onClick={() => moveImage(index, -1)}
-                                        disabled={index === 0}
+                                        className="scanner-remove-btn"
+                                        onClick={() => removeImage(index)}
                                     >
-                                        ↑
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => moveImage(index, 1)}
-                                        disabled={index === images.length - 1}
-                                    >
-                                        ↓
+                                        ×
                                     </button>
                                 </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {cameraOpen && (
+                    <div className="scanner-camera-modal">
+                        <div className="scanner-camera-content">
+                            <h2>Adjust Crop Area</h2>
+                            <p>Drag the box or its corners around your document.</p>
+
+                            {cameraError ? (
+                                <p className="scanner-camera-error">{cameraError}</p>
+                            ) : (
+                                <div
+                                    ref={stageRef}
+                                    className="scanner-camera-stage"
+                                    onPointerMove={moveCrop}
+                                    onPointerUp={stopCropDrag}
+                                    onPointerCancel={stopCropDrag}
+                                    style={{
+                                        aspectRatio: videoSize
+                                            ? `${videoSize.width} / ${videoSize.height}`
+                                            : '3 / 4',
+                                    }}
+                                >
+                                    <video
+                                        ref={videoRef}
+                                        autoPlay
+                                        playsInline
+                                        muted
+                                        onLoadedMetadata={handleVideoReady}
+                                    />
+                                    <p style={{
+                                        color: 'white',
+                                        fontSize: '12px',
+                                        textAlign: 'center'
+                                    }}>
+                                        {debugInfo}
+                                    </p>
+
+                                    {videoSize && (
+                                        <div
+                                            className="scanner-crop-box"
+                                            style={{
+                                                left: `${crop.x}%`,
+                                                top: `${crop.y}%`,
+                                                width: `${crop.width}%`,
+                                                height: `${crop.height}%`,
+                                            }}
+                                            onPointerDown={startCropDrag}
+                                            onPointerMove={moveCrop}
+                                            onPointerUp={stopCropDrag}
+                                            onPointerCancel={stopCropDrag}
+                                        >
+                                            <span className="crop-instruction">
+                                                Crop area
+                                            </span>
+
+                                            {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(handle => (
+                                                <span
+                                                    key={handle}
+                                                    data-handle={handle}
+                                                    className={`crop-handle ${handle}`}
+                                                    onPointerDown={startCropDrag}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="scanner-camera-actions">
+                                <button
+                                    type="button"
+                                    className="scanner-cancel-btn"
+                                    onClick={closeCamera}
+                                >
+                                    Cancel
+                                </button>
 
                                 <button
                                     type="button"
-                                    className="scanner-remove-btn"
-                                    onClick={() => removeImage(index)}
+                                    className="scanner-capture-btn"
+                                    onClick={capturePhoto}
+                                    disabled={!videoSize || !!cameraError}
                                 >
-                                    ×
+                                    📸 Capture Photo
                                 </button>
                             </div>
-                        ))}
+                        </div>
                     </div>
                 )}
             </div>
-
-            {cameraOpen && (
-                <div className="scanner-camera-modal">
-                    <div className="scanner-camera-content">
-                        <h2>Adjust Crop Area</h2>
-                        <p>Drag the box or its corners around your document.</p>
-
-                        {cameraError ? (
-                            <p className="scanner-camera-error">{cameraError}</p>
-                        ) : (
-                            <div
-                                ref={stageRef}
-                                className="scanner-camera-stage"
-                                onPointerMove={moveCrop}
-                                onPointerUp={stopCropDrag}
-                                onPointerCancel={stopCropDrag}
-                                style={{
-                                    aspectRatio: videoSize
-                                        ? `${videoSize.width} / ${videoSize.height}`
-                                        : '3 / 4',
-                                }}
-                            >
-                                <video
-                                    ref={videoRef}
-                                    autoPlay
-                                    playsInline
-                                    muted
-                                    onLoadedMetadata={handleVideoReady}
-                                />
-                                <p style={{
-                                    color: 'white',
-                                    fontSize: '12px',
-                                    textAlign: 'center'
-                                }}>
-                                    {debugInfo}
-                                </p>
-
-                                {videoSize && (
-                                    <div
-                                        className="scanner-crop-box"
-                                        style={{
-                                            left: `${crop.x}%`,
-                                            top: `${crop.y}%`,
-                                            width: `${crop.width}%`,
-                                            height: `${crop.height}%`,
-                                        }}
-                                        onPointerDown={startCropDrag}
-                                        onPointerMove={moveCrop}
-                                        onPointerUp={stopCropDrag}
-                                        onPointerCancel={stopCropDrag}
-                                    >
-                                        <span className="crop-instruction">
-                                            Crop area
-                                        </span>
-
-                                        {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(handle => (
-                                            <span
-                                                key={handle}
-                                                data-handle={handle}
-                                                className={`crop-handle ${handle}`}
-                                                onPointerDown={startCropDrag}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        <div className="scanner-camera-actions">
-                            <button
-                                type="button"
-                                className="scanner-cancel-btn"
-                                onClick={closeCamera}
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="button"
-                                className="scanner-capture-btn"
-                                onClick={capturePhoto}
-                                disabled={!videoSize || !!cameraError}
-                            >
-                                📸 Capture Photo
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </div>
-    );
+        </>
+            );
 }
 
-export default DocumentScanner;
+            export default DocumentScanner;

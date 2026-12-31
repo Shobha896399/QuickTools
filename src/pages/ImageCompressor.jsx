@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './ImageCompressor.css';
 import JSZip from 'jszip';
+import { Helmet } from 'react-helmet-async';
 
 function compressImage(file, quality) {
     return new Promise((resolve, reject) => {
@@ -136,6 +137,15 @@ function ImageCompressor() {
     };
 
     return (
+    <>
+        <Helmet>
+            <title>Image Compressor - Compress Images Online Free | QuickTools</title>
+            <meta
+                name="description"
+                content="Compress JPG, PNG and WebP images online for free with QuickTools. Reduce image file size while maintaining good quality and download your compressed images easily."
+            />
+        </Helmet>
+
         <div className="image-compressor-page">
             <div className="image-compressor-container">
                 <h1>Image Compressor</h1>
@@ -282,6 +292,7 @@ function ImageCompressor() {
                 )}
             </div>
         </div>
+    </>
     );
 }
 

@@ -3,6 +3,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import JSZip from 'jszip';
 import './PdfToJpg.css';
+import { Helmet } from 'react-helmet-async';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
@@ -148,6 +149,15 @@ function PdfToJpg() {
   };
 
   return (
+  <>
+    <Helmet>
+      <title>PDF to JPG Converter - Free Online Tool | QuickTools</title>
+      <meta
+        name="description"
+        content="Convert PDF pages into JPG images online for free with QuickTools. Preview and download individual JPG images or all pages in a ZIP file."
+      />
+    </Helmet>
+
     <div className="pdf-to-jpg-page">
       <h1>PDF to JPG Converter</h1>
 
@@ -216,6 +226,7 @@ function PdfToJpg() {
         </div>
       )}
     </div>
+  </>
   );
 }
 

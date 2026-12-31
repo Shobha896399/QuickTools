@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import './ImageToPdf.css';
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 
 function ImageToPdf() {
   const [images, setImages] = useState([]);
@@ -102,95 +103,105 @@ function ImageToPdf() {
   };
 
   return (
-    <div className="image-to-pdf-page">
-      <h1>Image to PDF Converter</h1>
 
-      <p>
-        Convert your JPG and PNG images into a single PDF file.
-      </p>
-
-      <div className="upload-box">
-        <div className="upload-icon">📁</div>
-
-        <h2>Upload Your Images</h2>
-
-        <p>Select images from your device</p>
-
-        <input
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          onChange={handleImageUpload}
-          id="image-upload"
-          hidden
+    <>
+      <Helmet>
+        <title>Image to PDF Converter - Free Online Tool | QuickTools</title>
+        <meta
+          name="description"
+          content="Convert multiple JPG and PNG images into a single PDF file for free with QuickTools. Upload, arrange and download your PDF easily."
         />
+      </Helmet>
+      <div className="image-to-pdf-page">
+        <h1>Image to PDF Converter</h1>
 
-        <label htmlFor="image-upload" className="upload-button">
-          Choose Images
-        </label>
-
-        <p className="selected-count">
-          {images.length > 0
-            ? `${images.length} images selected`
-            : 'No images selected'}
+        <p>
+          Convert your JPG and PNG images into a single PDF file.
         </p>
-      </div>
-      {images.length > 0 && (
-        <div className="image-preview">
-          <h2>
-            Selected {images.length === 1 ? 'Image' : 'Images'} ({images.length})
-          </h2>
 
-          <div className="preview-grid">
-            {images.map((image, index) => (
-              <div className="preview-item" key={index}>
-                <img
-                  src={URL.createObjectURL(image)}
-                  alt={`Preview ${index + 1}`}
-                />
-                <p>{image.name}</p>
-                <div className="reorder-buttons">
+        <div className="upload-box">
+          <div className="upload-icon">📁</div>
+
+          <h2>Upload Your Images</h2>
+
+          <p>Select images from your device</p>
+
+          <input
+            type="file"
+            accept="image/jpeg,image/png"
+            multiple
+            onChange={handleImageUpload}
+            id="image-upload"
+            hidden
+          />
+
+          <label htmlFor="image-upload" className="upload-button">
+            Choose Images
+          </label>
+
+          <p className="selected-count">
+            {images.length > 0
+              ? `${images.length} images selected`
+              : 'No images selected'}
+          </p>
+        </div>
+        {images.length > 0 && (
+          <div className="image-preview">
+            <h2>
+              Selected {images.length === 1 ? 'Image' : 'Images'} ({images.length})
+            </h2>
+
+            <div className="preview-grid">
+              {images.map((image, index) => (
+                <div className="preview-item" key={index}>
+                  <img
+                    src={URL.createObjectURL(image)}
+                    alt={`Preview ${index + 1}`}
+                  />
+                  <p>{image.name}</p>
+                  <div className="reorder-buttons">
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, -1)}
+                      disabled={index === 0}
+                    >
+                      ↑
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, 1)}
+                      disabled={index === images.length - 1}
+                    >
+                      ↓
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => moveImage(index, -1)}
-                    disabled={index === 0}
+                    className="remove-image"
+                    onClick={() =>
+                      setImages(images.filter((_, i) => i !== index))
+                    }
                   >
-                    ↑
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => moveImage(index, 1)}
-                    disabled={index === images.length - 1}
-                  >
-                    ↓
+                    ×
                   </button>
                 </div>
-                <button
-                  type="button"
-                  className="remove-image"
-                  onClick={() =>
-                    setImages(images.filter((_, i) => i !== index))
-                  }
-                >
-                  ×
-                </button>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-      {images.length > 0 && (
-        <button
-          type="button"
-          onClick={convertToPdf}
-          className="convert-button"
-          disabled={isConverting}
-        >
-          {isConverting ? 'Converting...' : 'Convert to PDF'}
-        </button>
-      )}
-    </div>
+        )}
+        {images.length > 0 && (
+          <button
+            type="button"
+            onClick={convertToPdf}
+            className="convert-button"
+            disabled={isConverting}
+          >
+            {isConverting ? 'Converting...' : 'Convert to PDF'}
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 

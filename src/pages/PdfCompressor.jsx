@@ -3,7 +3,7 @@ import './PdfCompressor.css';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument } from 'pdf-lib';
-
+import { Helmet } from 'react-helmet-async';
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 function PdfCompressor() {
@@ -207,6 +207,16 @@ function PdfCompressor() {
     };
 
     return (
+    <>
+        <Helmet>
+            <title>PDF Compressor - Reduce PDF File Size Online | QuickTools</title>
+            <meta
+                name="description"
+                content="Compress PDF files online for free with QuickTools. Reduce PDF file size to your desired size and download your compressed PDF easily."
+            />
+        </Helmet>
+
+        
         <div className="pdf-compressor-page">
             <h1>PDF Compressor</h1>
             <p>Compress your PDF files easily and quickly.</p>
@@ -282,6 +292,7 @@ function PdfCompressor() {
                 )}
             </div>
         </div>
+    </>
     );
 }
 

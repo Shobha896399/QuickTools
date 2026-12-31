@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import './MergePdf.css';
-
+import { Helmet } from 'react-helmet-async';
 function MergePdf() {
     const [pdfFiles, setPdfFiles] = useState([]);
     const handlePdfUpload = (event) => {
@@ -84,6 +84,15 @@ function MergePdf() {
     };
 
     return (
+    <>
+        <Helmet>
+            <title>Merge PDF - Combine PDF Files Online Free | QuickTools</title>
+            <meta
+                name="description"
+                content="Merge multiple PDF files into one document online for free with QuickTools. Easily combine and arrange your PDF files in the desired order."
+            />
+        </Helmet>
+
         <div className="merge-pdf-page">
             <h1>Merge PDF</h1>
             <p>Combine multiple PDF files into one PDF.</p>
@@ -164,6 +173,7 @@ function MergePdf() {
                 )}
             </div>
         </div>
+    </>
     );
 }
 
